@@ -9,6 +9,7 @@ function App() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isRegistering, setIsRegistering] = useState(true);
+  const [token, setToken] = useState('');
 
   const sendData = () => {
     setLoading(true);
@@ -45,13 +46,35 @@ function App() {
 
         return data;
       })
-      .then(data => setMessage(data.message))
+      .then(data => {
+        setMessage(data.message);
+
+        if (!isRegistering) {
+          setToken(data.token);
+        }
+      })
       .catch(err => setError(err.message))
       .finally(() => setLoading(false));
   };
 
-
-
+  const getProtectedData = () => {
+    fetch('http://localhost:5000/api/protected', {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    })
+      .then(response => response.json())
+      .then(data => {
+        setMessage(data.message);
+      })
+      .catch(err => setError(err.message));
+  };
+  const handleLogout = () => {
+    setToken('');
+    setMessage('You have been logged out successfully!');
+    setError('');
+  };
   return (
     <div>
       <h1>{isRegistering ? 'Create an Account' : 'Welcome Back'}</h1>
@@ -96,6 +119,17 @@ function App() {
             : 'Login'}
       </button>
 
+      {token && (
+        <button onClick={getProtectedData}>
+          Access Protected Route
+        </button>
+      )}
+
+      {token && (
+        <button onClick={handleLogout}>
+          Logout
+        </button>
+      )}
       <p>
         {isRegistering
           ? 'Already have an account?'
@@ -105,6 +139,7 @@ function App() {
             setIsRegistering(!isRegistering);
             setError('');
             setMessage('');
+            setToken('');
           }}
         >
           {isRegistering ? 'Login' : 'Register'}

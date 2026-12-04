@@ -4,10 +4,39 @@ const cors = require('cors');
 const pool = require('./db');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
+const path = require('path');
 
 const app = express();
+
+const verifyToken = (req, res, next) => {
+    const authHeader = req.headers.authorization;
+
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return res.status(401).json({
+            success: false,
+            message: 'Access denied. No token provided!'
+        });
+    }
+
+    const token = authHeader.split(' ')[1];
+
+    try {
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+        req.user = decoded;
+
+        next();
+    } catch (error) {
+        return res.status(401).json({
+            success: false,
+            message: 'Invalid or expired token!'
+        });
+    }
+};
+
 app.use(cors());
 app.use(express.json());
+app.use('/memes', express.static(path.join(__dirname, '../meme-library')));
 
 app.get('/', (req, res) => {
     res.send('hello to MEMEify it!');
@@ -174,6 +203,38 @@ app.post('/api/login', async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Login failed!'
+        });
+    }
+});
+
+app.get('/api/protected', verifyToken, (req, res) => {
+    res.json({
+        success: true,
+        message: 'You have accessed a protected route!',
+        userId: req.user.userId
+    });
+});
+
+app.get('/api/favourites', verifyToken, async (req, res) => {
+    try {
+        const userId = req.user.userId;
+
+        const result = await pool.query(
+            'SELECT * FROM favourites WHERE user_id = $1',
+            [userId]
+        );
+
+        res.json({
+            success: true,
+            favourites: result.rows
+        });
+
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            success: false,
+            message: 'Could not fetch favourites!'
         });
     }
 });
