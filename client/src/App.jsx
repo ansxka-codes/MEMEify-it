@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import './App.css';
+import HomePage from './HomePage.jsx';
 
 function App() {
   const [username, setUsername] = useState('');
@@ -10,6 +12,31 @@ function App() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isRegistering, setIsRegistering] = useState(true);
   const [token, setToken] = useState('');
+  const [memes, setMemes] = useState([]);
+  const [memesLoading, setMemesLoading] = useState(true);
+  const [memesError, setMemesError] = useState('');
+  const [showProfile, setShowProfile] = useState(false);
+  const [showAuth, setShowAuth] = useState(false);
+
+  useEffect(() => {
+    fetch('http://localhost:5000/api/memes')
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Failed to fetch memes!');
+        }
+
+        return response.json();
+      })
+      .then(data => {
+        setMemes(data.memes);
+      })
+      .catch(error => {
+        setMemesError(error.message);
+      })
+      .finally(() => {
+        setMemesLoading(false);
+      });
+  }, []);
 
   const sendData = () => {
     setLoading(true);
@@ -77,77 +104,126 @@ function App() {
   };
   return (
     <div>
-      <h1>{isRegistering ? 'Create an Account' : 'Welcome Back'}</h1>
-
-      {isRegistering && (
-        <input
-          type="text"
-          placeholder="Enter your name"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-        />
-      )}
-      <input
-        type="email"
-        placeholder="Enter your email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-      />
-      <input
-        type="password"
-        placeholder="Enter your password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
+      <HomePage
+        token={token}
+        showProfile={showProfile}
+        setShowProfile={setShowProfile}
+        setShowAuth={setShowAuth}
+        handleLogout={handleLogout}
+        memes={memes}
       />
 
-      {isRegistering && (
-        <input
-          type="password"
-          placeholder="Confirm your password"
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-        />
-      )}
+      {showAuth && (<>
+        <div className="auth-overlay">
+
+          <div className="auth-modal">
+            <button
+              className="close-auth"
+              onClick={() => setShowAuth(false)}
+            >
+              ×
+            </button>
+
+            <h2 className="auth-brand">MEMEify it</h2>
+
+            <h1>
+              {isRegistering ? 'Create an Account' : 'Welcome Back!'}
+            </h1>
+
+            <p className="auth-subtitle">
+              {isRegistering
+                ? 'Join us and find your perfect meme.'
+                : "Let's get you meme-ing."}
+            </p>
+
+            <div className="auth-tabs">
+              <button
+                className={!isRegistering ? 'active' : ''}
+                onClick={() => {
+                  setIsRegistering(false);
+                  setError('');
+                  setMessage('');
+                }}
+              >
+                Login
+              </button>
+
+              <button
+                className={isRegistering ? 'active' : ''}
+                onClick={() => {
+                  setIsRegistering(true);
+                  setError('');
+                  setMessage('');
+                }}
+              >
+                Register
+              </button>
+            </div>
+
+            {isRegistering && (
+              <input
+                type="text"
+                placeholder="Enter your name"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+              />
+            )}
+
+            <input
+              type="email"
+              placeholder="Enter your email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+
+            <input
+              type="password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+
+            {isRegistering && (
+              <input
+                type="password"
+                placeholder="Confirm your password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+              />
+            )}
+
+            <button
+              className="auth-submit"
+              onClick={sendData}
+              disabled={loading}
+            >
+              {loading
+                ? 'Processing...'
+                : isRegistering
+                  ? 'Create Account'
+                  : 'Login'}
+            </button>
+
+            {token && (
+              <button onClick={getProtectedData}>
+                Access Protected Route
+              </button>
+            )}
+
+            {token && (
+              <button onClick={handleLogout}>
+                Logout
+              </button>
+            )}
+
+            <p className="auth-message">{message}</p>
+            <p className="auth-error">{error}</p>
+          </div>
+
+        </div>
+      </>)}
 
 
-
-      <button onClick={sendData} disabled={loading}>
-        {loading
-          ? 'Processing...'
-          : isRegistering
-            ? 'Register'
-            : 'Login'}
-      </button>
-
-      {token && (
-        <button onClick={getProtectedData}>
-          Access Protected Route
-        </button>
-      )}
-
-      {token && (
-        <button onClick={handleLogout}>
-          Logout
-        </button>
-      )}
-      <p>
-        {isRegistering
-          ? 'Already have an account?'
-          : "Don't have an account?"}
-        <button
-          onClick={() => {
-            setIsRegistering(!isRegistering);
-            setError('');
-            setMessage('');
-            setToken('');
-          }}
-        >
-          {isRegistering ? 'Login' : 'Register'}
-        </button>
-      </p>
-
-      <p>{message}</p>
-      <p>{error}</p>
     </div>
   );
 }

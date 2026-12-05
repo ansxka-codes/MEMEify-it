@@ -101,7 +101,7 @@ app.post('/api/register', async (req, res) => {
                 message: 'Password must be at least 8 characters long!'
             });
         }
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // regex expression to match with gmail address
 
         if (!emailRegex.test(email)) {
             return res.status(400).json({
@@ -235,6 +235,45 @@ app.get('/api/favourites', verifyToken, async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Could not fetch favourites!'
+        });
+    }
+});
+app.get('/api/memes', async (req, res) => {
+    try {
+        const result = await pool.query(`
+            SELECT
+                m.id,
+                m.title,
+                m.file_path,
+                m.emotion,
+                m.situation,
+                m.keywords,
+                m.movie,
+                m.language,
+                m.media_type,
+                m.downloadable,
+                ARRAY_AGG(c.name ORDER BY c.name)
+                    FILTER (WHERE c.name IS NOT NULL) AS categories
+            FROM memes m
+            LEFT JOIN meme_categories mc
+                ON m.id = mc.meme_id
+            LEFT JOIN categories c
+                ON mc.category_id = c.id
+            GROUP BY m.id
+            ORDER BY m.id;
+        `);
+
+        res.json({
+            success: true,
+            memes: result.rows
+        });
+
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            success: false,
+            message: 'Could not fetch memes!'
         });
     }
 });
