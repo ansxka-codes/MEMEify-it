@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 
 function HomePage({
   token,
@@ -18,49 +20,7 @@ function HomePage({
   return (
     <main className="homepage">
 
-      {/* Navigation */}
-      <nav className="main-navigation">
-        <h1 className="brand-name">MEMEify it</h1>
-
-        <div className="navigation-links">
-          <span>Clips</span>
-          <span>Audios</span>
-          <span>Create</span>
-
-          <div className="profile-container">
-            <button
-              className="profile-button"
-              onClick={() => setShowProfile(!showProfile)}
-            >
-              Profile
-            </button>
-
-            {showProfile && (
-              <div className="profile-dropdown">
-                {!token ? (
-                  <>
-                    <p>You are not logged in.</p>
-                    <button onClick={() => {
-                      setShowAuth(true);
-                      setShowProfile(false);
-                    }}>
-                      Login / Register
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <p>You are logged in!</p>
-                    <button onClick={handleLogout}>
-                      Logout
-                    </button>
-                  </>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      </nav>
-
+      
       {/* Hero */}
       <section className="hero-section">
         <p className="hero-eyebrow">YOUR DAILY DOSE OF HUMOUR</p>

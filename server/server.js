@@ -276,7 +276,82 @@ app.get('/api/memes', async (req, res) => {
             message: 'Could not fetch memes!'
         });
     }
+    
 });
+
+
+app.get('/api/memes/search', async (req, res) => {
+    try {
+        const searchQuery = req.query.q;
+
+        const result = await pool.query(
+            `SELECT *
+             FROM memes
+             WHERE
+                title ILIKE $1 OR
+                situation ILIKE $1 OR
+                array_to_string(emotion, ' ') ILIKE $1 OR
+                array_to_string(keywords, ' ') ILIKE $1
+             ORDER BY id;`,
+            [`%${searchQuery}%`]
+        );
+
+        res.json({
+            success: true,
+            memes: result.rows
+        });
+
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            success: false,
+            message: 'Could not search memes!'
+        });
+    }
+});
+
+
+app.get('/api/memes/filters', async (req, res) => {
+    try {
+        const emotions = await pool.query(`
+            SELECT DISTINCT unnest(emotion) AS emotion
+            FROM memes
+            ORDER BY emotion;
+        `);
+
+        const movies = await pool.query(`
+            SELECT DISTINCT movie
+            FROM memes
+            WHERE movie IS NOT NULL
+            ORDER BY movie;
+        `);
+
+        const languages = await pool.query(`
+            SELECT DISTINCT language
+            FROM memes
+            WHERE language IS NOT NULL
+            ORDER BY language;
+        `);
+
+        res.json({
+            success: true,
+            emotions: emotions.rows.map(row => row.emotion),
+            movies: movies.rows.map(row => row.movie),
+            languages: languages.rows.map(row => row.language)
+        });
+
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            success: false,
+            message: 'Could not fetch filter options!'
+        });
+    }
+});
+
+
 
 app.listen(5000, () => {
     console.log('Server is running on port 5000');

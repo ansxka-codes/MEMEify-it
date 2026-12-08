@@ -1,6 +1,11 @@
 import { useState, useEffect } from 'react';
 import './App.css';
-import HomePage from './HomePage.jsx';
+import HomePage from './HomePage-final.jsx';
+import { Routes, Route } from 'react-router-dom';
+import ClipsPage from './ClipsPage.jsx';
+import AudiosPage from './AudiosPage.jsx';
+import CreateMemePage from './CreateMemePage.jsx';
+import Navbar from './Navbar.jsx';
 
 function App() {
   const [username, setUsername] = useState('');
@@ -17,6 +22,7 @@ function App() {
   const [memesError, setMemesError] = useState('');
   const [showProfile, setShowProfile] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
+  
 
   useEffect(() => {
     fetch('http://localhost:5000/api/memes')
@@ -104,14 +110,41 @@ function App() {
   };
   return (
     <div>
-      <HomePage
+      <Navbar
         token={token}
         showProfile={showProfile}
         setShowProfile={setShowProfile}
         setShowAuth={setShowAuth}
         handleLogout={handleLogout}
-        memes={memes}
       />
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <HomePage
+              token={token}
+              showProfile={showProfile}
+              setShowProfile={setShowProfile}
+              setShowAuth={setShowAuth}
+              handleLogout={handleLogout}
+              memes={memes}
+            />
+
+          }
+        />
+        <Route
+          path="/clips"
+          element={<ClipsPage memes={memes} />}
+        />
+
+        <Route
+          path="/audios"
+          element={<AudiosPage />}
+        />
+
+        <Route path="/create" element={<CreateMemePage />} />
+      </Routes>
+
 
       {showAuth && (<>
         <div className="auth-overlay">
@@ -204,14 +237,10 @@ function App() {
                   : 'Login'}
             </button>
 
-            {token && (
-              <button onClick={getProtectedData}>
-                Access Protected Route
-              </button>
-            )}
+
 
             {token && (
-              <button onClick={handleLogout}>
+              <button className="auth-secondary" onClick={handleLogout}>
                 Logout
               </button>
             )}
