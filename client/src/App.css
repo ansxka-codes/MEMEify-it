@@ -897,3 +897,328 @@
 .clips-search button:hover {
   background: #344E41;
 }
+
+/* Audios Page */
+
+.audios-page {
+  min-height: 100vh;
+  background-color: #FFF5E8;
+  padding: 50px 7%;
+  color: #344E41;
+}
+
+.audios-page h1 {
+  font-size: 36px;
+  margin-bottom: 10px;
+}
+
+.audios-page p {
+  font-size: 16px;
+  margin-bottom: 30px;
+}
+
+/* Audio list layout */
+
+.audios-list {
+  width: 90%;
+  margin: 50px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.audio-row {
+  display: grid;
+  grid-template-columns: 1fr 2fr auto;
+  align-items: center;
+  gap: 25px;
+
+  background-color: #FFFFFF;
+  border: 2px solid #344E41;
+  border-radius: 8px;
+  padding: 20px 25px;
+  min-height: 85px;
+}
+
+.audio-title {
+  color: #344E41;
+  font-size: 18px;
+  margin: 0;
+}
+
+.audio-row audio {
+  width: 100%;
+}
+
+.audio-download {
+  background-color: #E76F51;
+  color: white;
+  text-decoration: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.audio-download:hover {
+  background-color: #344E41;
+}
+
+/* Audios Page Header */
+.audios-header {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.audios-header h1 {
+  margin-bottom: 8px;
+}
+
+.audios-header p {
+  margin-bottom: 0;
+}
+
+/* Search and Category Controls */
+.audio-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  width: 80%;
+  max-width: 900px;
+  margin: 0 auto 40px;
+}
+
+.audio-controls input {
+  flex: 2;
+}
+
+.audio-controls select {
+  flex: 1;
+  cursor: pointer;
+}
+
+.audio-controls input,
+.audio-controls select {
+  min-width: 0;
+  padding: 14px 18px;
+  font-size: 16px;
+  font-family: inherit;
+  border: 2px solid #344E41;
+  border-radius: 6px;
+  background-color: #FFFFFF;
+  color: #344E41;
+  outline: none;
+  margin: 0;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease;
+}
+
+.audio-controls input:focus,
+.audio-controls select:focus {
+  border-color: #E76F51;
+}
+
+
+/* CREATE MEME PAGE */
+
+.create-meme-page {
+  min-height: 100vh;
+  padding: 45px 5%;
+  background-color: #FFF5E8;
+}
+
+.create-meme-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.create-meme-header h1 {
+  color: #344E41;
+  font-size: 36px;
+  margin-bottom: 10px;
+}
+
+.create-meme-header p {
+  color: #555;
+  font-size: 17px;
+}
+
+.meme-editor {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  gap: 25px;
+  max-width: 1400px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+.editor-upload,
+.editor-preview,
+.editor-tools {
+  background-color: white;
+  border: 2px solid #344E41;
+  border-radius: 12px;
+  padding: 25px;
+  min-height: 400px;
+}
+
+.editor-upload h2,
+.editor-preview h2,
+.editor-tools h2 {
+  color: #344E41;
+  font-size: 21px;
+  margin-bottom: 15px;
+}
+
+.preview-area {
+  min-height: 300px;
+  background-color: #FFF5E8;
+  border: 2px dashed #E76F51;
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #777;
+  text-align: center;
+  padding: 15px;
+}
+
+@media (max-width: 900px) {
+  .meme-editor {
+    grid-template-columns: 1fr;
+  }
+
+  .editor-upload,
+  .editor-preview,
+  .editor-tools {
+    min-height: auto;
+  }
+}
+
+.media-preview {
+  max-width: 100%;
+  max-height: 450px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.media-canvas {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+
+.media-canvas .media-preview {
+  display: block;
+}
+
+.meme-text-overlay {
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  color: white;
+  font-size: 32px;
+  font-weight: bold;
+  text-align: center;
+  text-shadow: 2px 2px 4px black;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+/* Individual text box editor */
+.text-box-editor {
+  background-color: #FFF5E8;
+  border: 1px solid #E5C9A8;
+  border-radius: 10px;
+  padding: 18px;
+  margin: 20px 0;
+}
+
+.text-box-editor h3 {
+  color: #344E41;
+  font-size: 17px;
+  margin-bottom: 12px;
+}
+
+.text-box-editor textarea {
+  width: 100%;
+  min-height: 75px;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  resize: vertical;
+  box-sizing: border-box;
+  font-size: 14px;
+}
+
+.remove-button {
+  background-color: #E76F51;
+  color: #FFF5E8;
+  border: none;
+  border-radius: 6px;
+  padding: 9px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 12px;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.remove-button:hover {
+  background-color: #D65D42;
+  transform: translateY(-2px);
+}
+/* Meme editor sliders */
+.text-position-controls input[type="range"] {
+  width: 100%;
+  accent-color: #F2C14E;
+  cursor: pointer;
+}
+
+.add-text-button {
+  background-color: #344E41;
+  color: #FFF5E8;
+  border: 2px solid #344E41;
+  border-radius: 8px;
+  padding: 12px 22px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 15px;
+  transition: all 0.2s ease;
+}
+
+.add-text-button:hover {
+  background-color: #F2C14E;
+  color: #344E41;
+  border-color: #F2C14E;
+  transform: translateY(-2px);
+}
+
+.upload-input {
+  width: 100%;
+  color: #344E41;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.upload-input::file-selector-button {
+  background-color: #344E41;
+  color: #FFF5E8;
+  border: 2px solid #344E41;
+  border-radius: 8px;
+  padding: 10px 16px;
+  margin-right: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.upload-input::file-selector-button:hover {
+  background-color: #F2C14E;
+  color: #344E41;
+  border-color: #F2C14E;
+}

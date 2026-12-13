@@ -37,6 +37,7 @@ const verifyToken = (req, res, next) => {
 app.use(cors());
 app.use(express.json());
 app.use('/memes', express.static(path.join(__dirname, '../meme-library')));
+app.use('/audios', express.static(path.join(__dirname, '../audio-library')));
 
 app.get('/', (req, res) => {
     res.send('hello to MEMEify it!');
@@ -277,6 +278,27 @@ app.get('/api/memes', async (req, res) => {
         });
     }
     
+});
+
+app.get('/api/audios', async (req, res) => {
+    try {
+        const result = await pool.query(
+            `SELECT * FROM audios ORDER BY id;`
+        );
+
+        res.json({
+            success: true,
+            audios: result.rows
+        });
+
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            success: false,
+            message: 'Could not fetch audios!'
+        });
+    }
 });
 
 
