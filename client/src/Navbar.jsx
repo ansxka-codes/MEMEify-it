@@ -10,11 +10,12 @@ function Navbar({
 }) {
   return (
     <nav className="main-navigation">
-      <Link to="/" className="brand-link">
+      <div className="brand-link">
         <h1 className="brand-name">MEMEify it</h1>
-      </Link>
+      </div>
 
       <div className="navigation-links">
+        <Link to="/">Home</Link>
         <Link to="/clips">Clips</Link>
         <Link to="/audios">Audios</Link>
         <Link to="/create">Create</Link>

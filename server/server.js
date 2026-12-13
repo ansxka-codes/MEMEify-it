@@ -1,4 +1,6 @@
 
+require('dotenv').config();
+
 const express = require('express');
 const cors = require('cors');
 const pool = require('./db');
@@ -277,7 +279,7 @@ app.get('/api/memes', async (req, res) => {
             message: 'Could not fetch memes!'
         });
     }
-    
+
 });
 
 app.get('/api/audios', async (req, res) => {
@@ -305,19 +307,67 @@ app.get('/api/audios', async (req, res) => {
 app.get('/api/memes/search', async (req, res) => {
     try {
         const searchQuery = req.query.q;
+        const prompt = `
+            You are a meme search assistant.
+
+            Understand the user's situation and generate 5 short,
+            relevant search keywords.
+
+            Return only the keywords separated by commas.
+            
+            User's situation: ${searchQuery}
+            `;
+        const sarvamResponse = await fetch(
+            'https://api.sarvam.ai/v2/chat/completions',
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'api-subscription-key': process.env.SARVAM_API_KEY
+                },
+                body: JSON.stringify({
+                    model: 'sarvam-105b',
+                    messages: [
+                        {
+                            role: 'user',
+                            content: prompt
+                        }
+                    ],
+                    max_tokens: 1000
+                })
+            }
+        );
+        const sarvamData = await sarvamResponse.json();
+        if (!sarvamResponse.ok) {
+            console.error('Sarvam search error:', sarvamData);
+
+            return res.status(502).json({
+                success: false,
+                message: 'AI search is temporarily unavailable.'
+            });
+        }
+        const aiKeywords = sarvamData.choices?.[0]?.message?.content;
+        const finalSearchQuery = aiKeywords || searchQuery;
+        const searchTerms = finalSearchQuery
+            .split(',')
+            .map(keyword => keyword.trim())
+            .filter(keyword => keyword.length > 0);
+            console.log('AI-generated search terms:', searchTerms);
 
         const result = await pool.query(
-            `SELECT *
-             FROM memes
-             WHERE
-                title ILIKE $1 OR
-                situation ILIKE $1 OR
-                array_to_string(emotion, ' ') ILIKE $1 OR
-                array_to_string(keywords, ' ') ILIKE $1
-             ORDER BY id;`,
-            [`%${searchQuery}%`]
+            `SELECT * FROM memes m
+            WHERE EXISTS (
+            SELECT 1
+            FROM unnest($1::text[]) AS terms(keyword)
+            WHERE
+             m.title ILIKE '%' || terms.keyword || '%'
+             OR m.situation ILIKE '%' || terms.keyword || '%'
+             OR array_to_string(m.emotion, ' ') ILIKE '%' || terms.keyword || '%'
+             OR array_to_string(m.keywords, ' ') ILIKE '%' || terms.keyword || '%'
+            )
+            ORDER BY m.id`,
+            [searchTerms]
         );
-
         res.json({
             success: true,
             memes: result.rows
@@ -373,6 +423,65 @@ app.get('/api/memes/filters', async (req, res) => {
     }
 });
 
+
+app.post('/api/sarvam-test', async (req, res) => {
+    try {
+        const { message } = req.body;
+
+        if (!message?.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: 'Please provide a message!'
+            });
+        }
+
+        const response = await fetch(
+            'https://api.sarvam.ai/v2/chat/completions',
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'api-subscription-key': process.env.SARVAM_API_KEY
+                },
+                body: JSON.stringify({
+                    model: 'sarvam-105b',
+                    messages: [
+                        {
+                            role: 'user',
+                            content: message
+                        }
+                    ],
+                    max_tokens: 1000,
+                    reasoning_effort: null
+                })
+            }
+        );
+
+        const data = await response.json();
+        console.log('Full Sarvam response:', JSON.stringify(data, null, 2));
+        if (!response.ok) {
+            console.error('Sarvam API error:', data);
+
+            return res.status(response.status).json({
+                success: false,
+                message: 'Sarvam API request failed!'
+            });
+        }
+
+        res.json({
+            success: true,
+            reply: data.choices[0].message.content
+        });
+
+    } catch (error) {
+        console.error('Sarvam connection error:', error);
+
+        res.status(500).json({
+            success: false,
+            message: 'Could not connect to Sarvam!'
+        });
+    }
+});
 
 
 app.listen(5000, () => {

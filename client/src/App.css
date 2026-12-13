@@ -452,6 +452,7 @@
     background-color: white;
     box-shadow: 5px 5px 0 #F2C14E;
     transition: transform 0.2s ease;
+    text-decoration: none;
 }
 
 .category-card:hover {

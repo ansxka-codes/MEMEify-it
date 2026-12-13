@@ -10,17 +10,17 @@ function HomePage({
   memes
 }) {
   const categories = [
-  { name: 'Trending', image: 'mirzapur.jpg' },
-  { name: 'Savage', image: 'divaa.jpg' },
-  { name: 'Funny', image: 'overacting.jpg' },
-  { name: 'Emotional', image: 'trust.jpg' },
-  { name: 'Friends', image: 'tmkoc.jpg' },
-  { name: 'Family', image: 'zubaan.jpg' }
-];
+    { name: 'Trending', image: 'mirzapur.jpg' },
+    { name: 'Savage', image: 'divaa.jpg' },
+    { name: 'Funny', image: 'overacting.jpg' },
+    { name: 'Emotional', image: 'trust.jpg' },
+    { name: 'Friends', image: 'tmkoc.jpg' },
+    { name: 'Family', image: 'zubaan.jpg' }
+  ];
   return (
     <main className="homepage">
 
-      
+
       {/* Hero */}
       <section className="hero-section">
         <p className="hero-eyebrow">YOUR DAILY DOSE OF HUMOUR</p>
@@ -52,14 +52,15 @@ function HomePage({
 
         <div className="category-grid">
           {categories.map(category => {
-  const featuredMeme = memes.find(
-    meme => meme.file_path.toLowerCase() === category.image.toLowerCase()
-  );
+            const featuredMeme = memes.find(
+              meme => meme.file_path.toLowerCase() === category.image.toLowerCase()
+            );
 
             return (
-              <div
+              <Link
+                to={`/clips?category=${encodeURIComponent(category.name)}`}
                 className={`category-card category-${category.name.toLowerCase()}`}
-                key={category}
+                key={category.name}
               >
                 <div className="category-image">
                   {featuredMeme ? (
@@ -73,7 +74,7 @@ function HomePage({
                 </div>
 
                 <h3>{category.name}</h3>
-              </div>
+              </Link>
             );
           })}
         </div>

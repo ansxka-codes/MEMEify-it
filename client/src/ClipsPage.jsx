@@ -1,11 +1,14 @@
 
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 
 function ClipsPage({ memes }) {
   const [activeTab, setActiveTab] = useState('Images');
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState(null);
   const [languages, setLanguages] = useState([]);
+  const [searchParams] = useSearchParams();
+  const selectedCategory = searchParams.get('category') || '';
   useEffect(() => {
     const fetchLanguages = async () => {
       try {
@@ -37,13 +40,16 @@ function ClipsPage({ memes }) {
   const memesToDisplay = searchResults ?? memes;
 
   const filteredMemes = memesToDisplay.filter((meme) => {
-    const matchesMediaType =
-      meme.media_type === mediaTypeMap[activeTab];
+    const matchesMediaType = meme.media_type === mediaTypeMap[activeTab];
 
     const matchesLanguage =
       selectedLanguage === '' || meme.language === selectedLanguage;
 
-    return matchesMediaType && matchesLanguage;
+    const matchesCategory =
+      selectedCategory === '' ||
+      meme.categories?.includes(selectedCategory);
+
+    return matchesMediaType && matchesLanguage && matchesCategory;
   });
 
   const handleSearch = async (event) => {
